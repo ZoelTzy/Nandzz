@@ -837,6 +837,18 @@ document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
         body: JSON.stringify({ message, history: history.slice(0, -1) })
       });
 
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        typingEl.remove();
+        pushMessage('error',
+          `接続エラー / Connection error: /api/gemini didn't return JSON (got HTTP ${res.status}). ` +
+          `This usually means the site isn't deployed with its serverless function yet — ` +
+          `check that /api/gemini.js is deployed and GEMINI_API_KEY is set.`
+        );
+        history.pop();
+        return;
+      }
+
       const data = await res.json();
       typingEl.remove();
 
