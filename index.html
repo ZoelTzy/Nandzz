@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>うちは — Nandz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@300;500;900&family=Cinzel:wght@400;700;900&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════ PRELOADER ══════════ -->
+<div class="loader" id="loader">
+  <div class="loader__inner">
+    <div class="loader__glyph">写輪眼</div>
+    <div class="loader__bar"><span id="loaderFill"></span></div>
+    <div class="loader__meta">
+      <span>起動中 / INITIALIZING</span>
+      <span id="loaderPct">00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AMBIENT LAYERS ══════════ -->
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+
+<!-- ══════════ AMATERASU — 黒炎 / BLACK FLAME HEM ══════════ -->
+<div class="amaterasu-bed" aria-hidden="true"></div>
+<canvas class="amaterasu" id="amaterasuCanvas" aria-hidden="true"></canvas>
+
+<!-- ══════════ STORM ══════════ -->
+<div class="storm" aria-hidden="true">
+  <div class="storm__flash" id="stormFlash"></div>
+  <svg class="storm__bolt" id="stormBolt" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <path id="boltPath" d="" fill="none" stroke="#fff" stroke-width="2"
+          stroke-linejoin="round" stroke-linecap="round"/>
+    <path id="boltGlow" d="" fill="none" stroke="#9fd8ff" stroke-width="9"
+          stroke-linejoin="round" stroke-linecap="round" opacity=".45"/>
+  </svg>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+<!-- ══════════ FIXED CHROME ══════════ -->
+<header class="chrome">
+  <div class="chrome__mark">
+    <svg viewBox="0 0 100 100" class="uchiwa" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M50 12 A38 38 0 0 1 50 88 A19 19 0 0 1 50 50 A19 19 0 0 0 50 12Z" fill="currentColor" opacity=".9"/>
+      <circle cx="50" cy="31" r="6" fill="var(--ink)"/>
+      <circle cx="50" cy="69" r="6" fill="currentColor"/>
+    </svg>
+    <a href="https://www.instagram.com/nandoonx/" target="_blank" rel="noopener" class="chrome__mark-link">Nandz</a>
+  </div>
+  <nav class="chrome__nav">
+    <a href="#eyes" data-jp="家">Home</a>
+    <a href="#jutsu" data-jp="約">About</a>
+    <a href="#end" data-jp="終">END</a>
+    <button class="chrome__sound" id="soundToggle" type="button"
+            aria-pressed="false" title="雷鳴 / thunder audio">
+      <span class="chrome__sound-jp">音</span>
+      <span class="chrome__sound-state" id="soundState">OFF</span>
+    </button>
+  </nav>
+</header>
+
+<div class="rail rail--left" aria-hidden="true">
+  <span>@nandoonx</span>
+</div>
+
+<!-- ====================================================================
+     DISembunyikan (display: none) agar persentase scroll tidak muncul
+===================================================================== -->
+<div class="rail rail--right" aria-hidden="true" style="display: none;">
+  <span id="railScroll">SCROLL 000%</span>
+</div>
+
+<!-- ====================================================================
+     ELEMEN DUMMY YANG DIISOLASI TOTAL AGAR JAVASCRIPT TIDAK ERROR
+     DAN TIDAK MENAMBAH TINGGI SCROLL HALAMAN
+===================================================================== -->
+<div style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; visibility: hidden; z-index: -9999;">
+  <div class="hint" id="hint"></div>
+
+  <section class="scrub" id="scrub">
+    <div class="scrub__sticky">
+      <canvas id="mainCanvas"></canvas>
+      <div class="scrub__glow" id="scrubGlow"></div>
+      <div class="titleblock" id="titleblock"></div>
+      <canvas id="featherCanvas" class="feathers"></canvas>
+    </div>
+  </section>
+</div>
+<!-- ==================================================================== -->
+
+<main>
+
+<!-- ══════════ ACT II — MOUSE-TRACKED EYES ══════════ -->
+<section class="eyes" id="eyes">
+  <div class="eyes__sticky">
+    <canvas id="eyeCanvas"></canvas>
+    <div class="eyes__flare" id="eyeFlare"></div>
+    <div class="eyes__frame">
+      <div class="eyes__label eyes__label--tl">万華鏡写輪眼</div>
+      <div class="eyes__label eyes__label--tr">MANGEKYŌ · LIVE TRACK</div>
+      <div class="eyes__label eyes__label--bl" id="eyeReadout">視線 左 00.0 / FRAME 00</div>
+      <div class="eyes__label eyes__label--br">動かせ · MOVE YOUR CURSOR</div>
+    </div>
+    <div class="eyes__copy">
+      <h2>見つめ<span>返せ</span></h2>
+      <p>彼はあなたを見ている。 — Wherever you move, he follows.</p>
+      <p class="eyes__note">瞳孔追尾 · nine measured gaze positions, mapped left to right</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ACT III — JUTSU GRID ══════════ -->
+<section class="jutsu" id="jutsu">
+  <div class="jutsu__reveal" id="jutsuReveal" aria-hidden="true"></div>
+  <div class="jutsu__rain" aria-hidden="true"></div>
+  <canvas class="ghost" id="ghostCanvas" aria-hidden="true"></canvas>
+
+  <div class="jutsu__inner">
+    <div class="jutsu__head">
+      <span class="eyebrow" data-px="0.10">禁術 · FORBIDDEN ARTS</span>
+      <h2 data-px="0.18">ここで何を<br>しているの</h2>
+      <p data-px="0.26">What do you want?</p>
+      <div class="jutsu__meta" data-px="0.34">
+        <span><i id="aiStatusLabel">AIアシスタント</i>AI Assistant</span>
+      </div>
+      <p class="jutsu__hint" data-px="0.40">動かせ · burn the dark away</p>
+    </div>
+
+    <!-- ══════════ AI ASSISTANT — GEMINI (server-side proxy, key never exposed) ══════════ -->
+    <div class="ai" id="aiPanel" data-px="0.30">
+      <div class="ai__head">
+        <div class="ai__head-jp">問い</div>
+        <div class="ai__head-txt">
+          <h3>AI ASSISTANT</h3>
+          <p>何でも聞いて / ask me anything</p>
+        </div>
+      </div>
+
+      <div class="ai__log" id="aiLog">
+        <div class="ai__msg ai__msg--bot">
+          <span class="ai__msg-tag">写輪眼</span>
+          <p>こんにちは。 I am your assistant here. Ask me anything about this project — or anything at all.</p>
+        </div>
+      </div>
+
+      <form class="ai__form" id="aiForm" autocomplete="off">
+        <input type="text" id="aiInput" placeholder="メッセージを入力… / type a message" maxlength="2000" />
+        <button type="submit" id="aiSend">
+          <span>送信</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="jutsu__foot" data-px="0.14">
+      <span>「夢をあきらめないでください」</span>
+      <span>PLEASE DON'T GIVE UP ON YOUR DREAM.</span>
+    </div>
+  </div>
+
+  <div class="jutsu__amaterasu" aria-hidden="true">
+    <span class="jutsu__amaterasu-jp">天照</span>
+    <span class="jutsu__amaterasu-ro">AMATERASU</span>
+    <span class="jutsu__amaterasu-sub">黒炎 · 七日七夜 · 消えぬ火</span>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════ STICKY BADGE ══════════ -->
+<div class="sticky-badge" id="stickyBadge">
+  <span class="sticky-badge__jp">写輪眼</span>
+  <span class="sticky-badge__en">SHARINGAN</span>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

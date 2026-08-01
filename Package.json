@@ -1,0 +1,9 @@
+{
+  "name": "uchiha-itachi-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site with a Vercel serverless function proxying Gemini API requests (key stored server-side only).",
+  "engines": {
+    "node": ">=18"
+  }
+}
